@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Tech Jobs - HireWave Employee Portal</title>
+    <meta name="description" content="Search thousands of curated developer, designer, and PM roles and apply instantly.">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="emp-portal">
+    <header class="container">
+        <a href="index.html" class="logo" id="header-logo">
+            <span>HireWave</span> 🌊
+        </a>
+        <div class="nav-links">
+            <a href="employee.html" class="nav-link active">Find Jobs</a>
+            <a href="recruiter.html" class="nav-link">Post a Job</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="dashboard-layout">
+            <!-- Left Sidebar - Search & Filters -->
+            <aside class="glass-card sidebar">
+                <h3>Filter Positions</h3>
+                
+                <!-- Keyword search -->
+                <div class="filter-group">
+                    <label class="filter-label" for="search-input">Search Keywords</label>
+                    <div class="search-input-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="search-input" class="form-control" placeholder="Job title, company, skills...">
+                    </div>
+                </div>
+
+                <!-- Job Type -->
+                <div class="filter-group">
+                    <label class="filter-label">Job Type</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="job-type" value="Full-Time" checked>
+                        <span>Full-Time</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="job-type" value="Part-Time" checked>
+                        <span>Part-Time</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="job-type" value="Contract" checked>
+                        <span>Contract</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="job-type" value="Internship" checked>
+                        <span>Internship</span>
+                    </label>
+                </div>
+
+                <!-- Workplace Setting -->
+                <div class="filter-group">
+                    <label class="filter-label">Location Type</label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="location-type" value="remote" checked>
+                        <span>Remote</span>
+                    </label>
+                    <label class="checkbox-option">
+                        <input type="checkbox" name="location-type" value="hybrid" checked>
+                        <span>Hybrid / On-site</span>
+                    </label>
+                </div>
+
+                <!-- Minimum Salary -->
+                <div class="filter-group">
+                    <label class="filter-label" for="salary-range">Min Annual Salary</label>
+                    <div class="range-wrap">
+                        <input type="range" id="salary-range" min="50" max="250" step="10" value="50">
+                        <div class="range-val" id="salary-range-display">$50,000+</div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Right Panel - Content Tabs & Listings -->
+            <section class="portal-content">
+                <!-- Navigation Tabs -->
+                <nav class="tabs-nav">
+                    <button class="tab-btn active" id="tab-jobs" onclick="switchTab('jobs')">Explore Jobs</button>
+                    <button class="tab-btn" id="tab-applications" onclick="switchTab('applications')">My Applications (<span id="applications-count">0</span>)</button>
+                </nav>
+
+                <!-- Listings Container -->
+                <div id="listings-view" class="listings-grid">
+                    <!-- Cards will be dynamically inserted here -->
+                </div>
+
+                <!-- Applications Container (Hidden by default) -->
+                <div id="applications-view" class="listings-grid" style="display: none;">
+                    <!-- Applications will be dynamically inserted here -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Slide-out Job Details Drawer -->
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="closeDrawer()">
+        <div class="drawer" id="job-drawer" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <div class="drawer-title">Job Details</div>
+                <button class="drawer-close" onclick="closeDrawer()">&times;</button>
+            </div>
+            <div class="drawer-body" id="drawer-body-content">
+                <!-- Inserted dynamically -->
+            </div>
+            <div class="drawer-footer">
+                <button class="btn btn-secondary" onclick="closeDrawer()">Back to Listings</button>
+                <button class="btn btn-employee" id="drawer-apply-btn">Apply For Role</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Modal -->
+    <div class="modal-backdrop" id="apply-modal-backdrop" onclick="closeApplyModal()">
+        <div class="modal" id="apply-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="apply-modal-title">Apply for Position</h3>
+                <button class="modal-close" onclick="closeApplyModal()">&times;</button>
+            </div>
+            <form id="apply-form" onsubmit="submitApplication(event)">
+                <div class="modal-body">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="apply-name">Full Name</label>
+                            <input type="text" id="apply-name" class="form-control" required placeholder="Jane Doe">
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-email">Email Address</label>
+                            <input type="email" id="apply-email" class="form-control" required placeholder="jane.doe@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-resume">Upload Resume (PDF, DOCX)</label>
+                            <input type="file" id="apply-resume" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-cover">Cover Letter / Note</label>
+                            <textarea id="apply-cover" rows="3" class="form-control" placeholder="Introduce yourself..."></textarea>
+                        </div>
+                        
+                        <!-- Screening Questions Section -->
+                        <div style="margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border-color);">
+                            <h4 style="font-size: 14px; margin-bottom: 12px; color: var(--employee-start);">Screening Questions</h4>
+                        </div>
+                        <div class="form-group">
+                            <label for="apply-q-fit">Why are you a good fit for this role?</label>
+                            <textarea id="apply-q-fit" rows="3" class="form-control" required placeholder="Describe your relevant experience and key strengths..."></textarea>
+                        </div>
+                        <div class="form-grid two-col">
+                            <div class="form-group">
+                                <label for="apply-q-notice">Notice Period</label>
+                                <input type="text" id="apply-q-notice" class="form-control" required placeholder="e.g. Immediate, 30 days">
+                            </div>
+                            <div class="form-group">
+                                <label for="apply-q-salary">Expected Salary</label>
+                                <input type="text" id="apply-q-salary" class="form-control" required placeholder="e.g. $150k/year">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeApplyModal()">Cancel</button>
+                    <button type="submit" class="btn btn-employee">Submit Application</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <footer style="text-align: center; padding: 40px 24px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
+        &copy; 2026 HireWave Portal. All rights reserved. Created for premium job matching.
+    </footer>
+
+    <!-- Scripts -->
+    <script src="js/store.js"></script>
+    <script src="js/employee.js"></script>
+</body>
+</html>

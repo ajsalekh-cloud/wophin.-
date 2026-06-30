@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HireWave - Connect Talent with Opportunity</title>
+    <meta name="description" content="A premium job portal for connecting elite developers, designers, and tech leaders with visionary companies.">
+    
+    <!-- Premium Fonts & Icons -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header class="container">
+        <a href="index.html" class="logo" id="header-logo">
+            <span>HireWave</span> 🌊
+        </a>
+        <div class="nav-links">
+            <a href="employee.html" class="nav-link">Find Jobs</a>
+            <a href="recruiter.html" class="nav-link">Post a Job</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="landing-hero">
+            <div class="hero-bg-glow"></div>
+            
+            <div class="hero-tag">Elevate Your Career Journey</div>
+            <h1 class="hero-title">Connecting Elite Talent with <br><span class="gradient-text-emp">Visionary Teams</span></h1>
+            <p class="hero-subtitle">
+                HireWave is the premium, friction-free portal where high-caliber professionals meet leading engineering and product teams. Choose your path below to get started.
+            </p>
+
+            <div class="role-cards-grid">
+                <!-- Employee Role Card -->
+                <div class="glass-card role-card role-emp" id="btn-portal-employee" onclick="location.href='employee.html'">
+                    <div class="role-icon">🔍</div>
+                    <h3>I am a Job Seeker</h3>
+                    <p>Discover hand-picked tech roles, apply in seconds with a high-fidelity application wizard, and track your application status in real-time.</p>
+                    <button class="btn btn-employee">Browse Jobs</button>
+                </div>
+
+                <!-- Recruiter Role Card -->
+                <div class="glass-card role-card role-rec" id="btn-portal-recruiter" onclick="location.href='recruiter.html'">
+                    <div class="role-icon">💼</div>
+                    <h3>I am an Employer</h3>
+                    <p>Publish premium job postings, organize received candidate portfolios, and change applicant statuses dynamically on our centralized recruiter board.</p>
+                    <button class="btn btn-recruiter">Post Openings</button>
+                </div>
+            </div>
+
+            <!-- Stats Banner -->
+            <div class="glass-card stats-banner">
+                <div class="stat-item">
+                    <div class="stat-val gradient-text-emp">15K+</div>
+                    <div class="stat-lbl">Active Roles</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val gradient-text-rec">2.4K+</div>
+                    <div class="stat-lbl">Trusted Companies</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-val gradient-text-gold">94%</div>
+                    <div class="stat-lbl">Placement Success</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer style="text-align: center; padding: 40px 24px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
+        &copy; 2026 HireWave Portal. All rights reserved. Created for premium job matching.
+    </footer>
+</body>
+</html>
