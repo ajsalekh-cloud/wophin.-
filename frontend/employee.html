@@ -3,18 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Tech Jobs - HireWave Employee Portal</title>
+    <title>Find Tech Jobs - Wophinand Employee Portal</title>
     <meta name="description" content="Search thousands of curated developer, designer, and PM roles and apply instantly.">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="emp-portal">
     <header class="container">
         <a href="index.html" class="logo" id="header-logo">
-            <span>HireWave</span> 🌊
+            <span>Wophinand</span>
         </a>
         <div class="nav-links">
             <a href="employee.html" class="nav-link active">Find Jobs</a>
-            <a href="recruiter.html" class="nav-link">Post a Job</a>
+            <div class="notification-wrap">
+                <button class="notification-trigger" id="employee-notify-btn" type="button" aria-label="Notifications">
+                    🔔
+                    <span class="notification-badge" id="employee-notify-badge">0</span>
+                </button>
+                <div class="notification-panel glass-card" id="employee-notify-panel" style="display: none;">
+                    <div class="notification-header">
+                        <strong>Notifications</strong>
+                        <button class="notification-clear" id="employee-notify-clear" type="button">Clear</button>
+                    </div>
+                    <div class="notification-list" id="employee-notify-list"></div>
+                    <div class="notification-support">
+                        <a href="mailto:support@hirewave.com?subject=Customer%20Care%20Support">📧 Contact Customer Care</a>
+                    </div>
+                </div>
+            </div>
+            <a href="mailto:support@hirewave.com?subject=Customer%20Care%20Support" class="nav-link">Contact</a>
+            <a href="login.html" class="nav-link">Candidate Login</a>
         </div>
     </header>
 
@@ -72,7 +89,14 @@
                     <label class="filter-label" for="salary-range">Min Annual Salary</label>
                     <div class="range-wrap">
                         <input type="range" id="salary-range" min="50" max="250" step="10" value="50">
-                        <div class="range-val" id="salary-range-display">$50,000+</div>
+                        <div class="range-val" id="salary-range-display">EUR/GBP/INR 50k+</div>
+                    </div>
+                </div>
+
+                <!-- AI Recommendations Button -->
+                <div class="filter-group" style="margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border-color);">
+                    <button class="btn btn-employee" onclick="openRecommendationModal()" style="width: 100%; margin-top: 8px;">🤖 Get AI Recommendations</button>
+                </div>
                     </div>
                 </div>
             </aside>
@@ -157,7 +181,7 @@
                             </div>
                             <div class="form-group">
                                 <label for="apply-q-salary">Expected Salary</label>
-                                <input type="text" id="apply-q-salary" class="form-control" required placeholder="e.g. $150k/year">
+                                <input type="text" id="apply-q-salary" class="form-control" required placeholder="e.g. EUR 150k/year, GBP 120k/year, INR 25L/year">
                             </div>
                         </div>
                     </div>
@@ -170,11 +194,66 @@
         </div>
     </div>
 
+    <!-- Approved Application Chat Modal -->
+    <div class="modal-backdrop" id="chat-modal-backdrop" onclick="closeChatModal()">
+        <div class="modal chat-modal" id="chat-modal" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h3 id="chat-modal-title">💬 Chat with the Team</h3>
+                <button class="modal-close" onclick="closeChatModal()">&times;</button>
+            </div>
+            <div class="modal-body chat-body">
+                <div class="chat-thread" id="chat-messages"></div>
+                <form id="chat-form" class="chat-input-row" onsubmit="submitChatMessage(event)">
+                    <input type="text" id="chat-input" class="form-control" placeholder="Ask about onboarding, documents, or next steps..." required>
+                    <button type="submit" class="btn btn-employee">Send</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Recommendations Modal -->
+    <div class="modal-backdrop" id="rec-modal-backdrop" onclick="closeRecommendationModal()">
+        <div class="modal" id="rec-modal" onclick="event.stopPropagation()" style="max-width: 600px;">
+            <div class="modal-header">
+                <h3>🤖 Get AI Job Recommendations</h3>
+                <button class="modal-close" onclick="closeRecommendationModal()">&times;</button>
+            </div>
+            <form id="rec-form" onsubmit="submitRecommendationRequest(event)">
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="rec-resume">Your Resume / Experience</label>
+                        <textarea id="rec-resume" rows="4" class="form-control" placeholder="Paste your resume or describe your experience..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-skills">Key Skills</label>
+                        <textarea id="rec-skills" rows="2" class="form-control" placeholder="e.g. JavaScript, React, Node.js, Python, AWS"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-experience">Years of Experience / Career Stage</label>
+                        <input type="text" id="rec-experience" class="form-control" placeholder="e.g. Fresher, Student, 2 years, 5+ years">
+                    </div>
+                    <div class="form-group">
+                        <label for="rec-salary">Salary Expectation</label>
+                        <input type="text" id="rec-salary" class="form-control" placeholder="e.g. EUR 120k - 150k / GBP 100k - 130k / INR 20L - 30L">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="closeRecommendationModal()">Cancel</button>
+                    <button type="submit" class="btn btn-employee">Get AI Recommendations</button>
+                </div>
+            </form>
+            <div id="rec-results" style="display:none; padding: 20px; border-top: 1px solid var(--border-color);">
+                <h4 style="margin-bottom: 16px;">Recommended Jobs</h4>
+                <div id="rec-results-container"></div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notifications Container -->
     <div class="toast-container" id="toast-container"></div>
 
     <footer style="text-align: center; padding: 40px 24px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
-        &copy; 2026 HireWave Portal. All rights reserved. Created for premium job matching.
+        &copy; 2026 Wophinand Portal. All rights reserved. Created for premium job matching.
     </footer>
 
     <!-- Scripts -->

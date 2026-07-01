@@ -1,5 +1,5 @@
 // Shared State Management for HireWave - MongoDB REST API Client
-const BASE_URL = 'http://localhost:5050/api';
+const BASE_URL = '/api';
 
 // Get all jobs
 async function getJobs() {
@@ -89,5 +89,21 @@ async function updateApplicationStatus(appId, newStatus) {
     } catch (err) {
         console.error('Error updating application status:', err);
         return null;
+    }
+}
+
+// Get AI job recommendations based on qualifications
+async function getJobRecommendations(resume, skills, experience, salaryExpectation) {
+    try {
+        const res = await fetch(`${BASE_URL}/recommend-jobs`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ resume, skills, experience, salaryExpectation })
+        });
+        const data = await res.json();
+        return data;
+    } catch (err) {
+        console.error('Error getting recommendations:', err);
+        return { recommendations: [], summary: 'Error fetching recommendations' };
     }
 }

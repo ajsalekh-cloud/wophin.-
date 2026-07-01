@@ -1,15 +1,29 @@
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const path = require('path');
+const Groq = require('groq-sdk');
+const bcrypt = require('bcryptjs');
 require('dotenv').config();
 
 const app = express();
-const PORT = process.env.PORT || 5000;
-const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/hirewave';
+const PORT = process.env.PORT || 5001;
+const MONGODB_URI = process.env.MONGODB_URI || 'mongodb+srv://ajsalekh_db_user:alekh2005@cluster0.qp3li8y.mongodb.net/hirewave';
+const frontendPath = path.join(__dirname, '..', 'frontend');
+
+// Initialize Groq client
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY
+});
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.static(frontendPath));
+
+app.get('/', (req, res) => {
+    res.sendFile(path.join(frontendPath, 'index.html'));
+});
 
 // MongoDB Connection
 mongoose.connect(MONGODB_URI)
@@ -50,8 +64,36 @@ const ApplicationSchema = new mongoose.Schema({
     appliedDate: { type: String, default: () => new Date().toISOString().split('T')[0] }
 });
 
+const UserSchema = new mongoose.Schema({
+    role: { type: String, enum: ['employee', 'recruiter'], required: true },
+    firstName: { type: String, required: true },
+    lastName: { type: String, required: true },
+    email: { type: String, required: true, unique: true, lowercase: true },
+    password: { type: String, required: true },
+    phone: { type: String },
+    createdDate: { type: String, default: () => new Date().toISOString().split('T')[0] },
+    // Employee fields
+    headline: { type: String },
+    experience: { type: Number },
+    location: { type: String },
+    skills: { type: String },
+    resume: { type: String },
+    qualifications: { type: String },
+    // Recruiter fields
+    jobTitle: { type: String },
+    companyName: { type: String },
+    companyWebsite: { type: String },
+    industry: { type: String },
+    companySize: { type: String },
+    region: { type: String },
+    companyDetails: { type: String },
+    hiringNeeds: { type: String },
+    benefits: { type: String }
+});
+
 const Job = mongoose.model('Job', JobSchema);
 const Application = mongoose.model('Application', ApplicationSchema);
+const User = mongoose.model('User', UserSchema);
 
 // Initial Seed Data
 const DEFAULT_JOBS = [
@@ -224,6 +266,180 @@ app.patch('/api/applications/:id', async (req, res) => {
         res.json(updated);
     } catch (err) {
         res.status(400).json({ error: err.message });
+    }
+});
+
+// AI Job Recommendation Endpoint
+app.post('/api/recommend-jobs', async (req, res) => {
+    try {
+        const { resume, skills, experience, salaryExpectation } = req.body;
+        
+        if (!resume && !skills) {
+            return res.status(400).json({ error: 'Please provide resume text or skills' });
+        }
+
+        // Fetch all jobs from database
+        const allJobs = await Job.find();
+
+        if (allJobs.length === 0) {
+            return res.json({ recommendations: [], message: 'No jobs available' });
+        }
+
+        // Format jobs for AI analysis
+        const jobsList = allJobs.map(j => 
+            `Job: ${j.title} at ${j.company}\nLocation: ${j.location}\nSalary: ${j.salary}\nType: ${j.type}\nRequirements: ${j.requirements.join(', ')}`
+        ).join('\n\n');
+
+        const userQualifications = `
+Resume/Profile: ${resume || 'Not provided'}
+Skills: ${skills || 'Not provided'}
+Experience: ${experience || 'Not provided'}
+Salary Expectation: ${salaryExpectation || 'Open to discussion'}
+        `;
+
+        // Use Groq AI to recommend jobs
+        const message = await groq.chat.completions.create({
+            messages: [
+                {
+                    role: "user",
+                    content: `You are an expert recruiter. Based on the following user qualifications, recommend the top 3-5 jobs from the available jobs list that best match their profile.
+
+USER QUALIFICATIONS:
+${userQualifications}
+
+AVAILABLE JOBS:
+${jobsList}
+
+Please respond in JSON format with this structure:
+{
+  "recommendations": [
+    {
+      "jobId": "job title",
+      "title": "job title",
+      "company": "company name",
+      "matchScore": 85,
+      "reasons": ["reason 1", "reason 2", "reason 3"]
+    }
+  ],
+  "summary": "brief summary of recommendations"
+}
+
+Only return the JSON, no additional text.`
+                }
+            ],
+            model: "llama-3.1-8b-instant",
+            temperature: 0.7,
+            max_tokens: 1024,
+        });
+
+        const responseText = message.choices[0]?.message?.content || '';
+        
+        // Parse AI response
+        const jsonMatch = responseText.match(/\{[\s\S]*\}/);
+        const recommendations = jsonMatch ? JSON.parse(jsonMatch[0]) : { recommendations: [], summary: 'Unable to parse recommendations' };
+
+        // Enrich recommendations with actual job data
+        const enrichedRecommendations = recommendations.recommendations.map(rec => {
+            const job = allJobs.find(j => j.title.toLowerCase().includes(rec.title.toLowerCase()) || j.company.toLowerCase() === rec.company.toLowerCase());
+            return {
+                ...rec,
+                jobId: job?._id,
+                salary: job?.salary,
+                location: job?.location,
+                type: job?.type,
+                description: job?.description
+            };
+        });
+
+        res.json({
+            recommendations: enrichedRecommendations,
+            summary: recommendations.summary
+        });
+
+    } catch (err) {
+        console.error('Recommendation error:', err);
+        res.status(500).json({ error: 'Failed to generate recommendations: ' + err.message });
+    }
+});
+
+// Auth Endpoints
+
+// Login endpoint
+app.post('/api/auth/login', async (req, res) => {
+    try {
+        const { email, password, role } = req.body;
+
+        if (!email || !password || !role) {
+            return res.status(400).json({ message: 'Email, password, and role are required' });
+        }
+
+        const user = await User.findOne({ email: String(email).toLowerCase() });
+        if (!user) {
+            return res.status(401).json({ message: 'No account found with that email' });
+        }
+
+        if (user.role !== role) {
+            return res.status(401).json({ message: 'This account is registered for a different role' });
+        }
+
+        const isMatch = await bcrypt.compare(password, user.password);
+        if (!isMatch) {
+            return res.status(401).json({ message: 'Incorrect password' });
+        }
+
+        res.json({
+            message: 'Login successful',
+            userId: user._id,
+            role: user.role,
+            name: `${user.firstName} ${user.lastName}`.trim()
+        });
+    } catch (err) {
+        console.error('Login error:', err);
+        res.status(500).json({ message: 'Login failed: ' + err.message });
+    }
+});
+
+// Signup endpoint
+app.post('/api/auth/signup', async (req, res) => {
+    try {
+        const { email, password, role, firstName, lastName } = req.body;
+
+        // Validate required fields
+        if (!email || !password || !role || !firstName || !lastName) {
+            return res.status(400).json({ message: 'Missing required fields' });
+        }
+
+        // Check if user already exists
+        const existingUser = await User.findOne({ email: email.toLowerCase() });
+        if (existingUser) {
+            return res.status(409).json({ message: 'Email already registered' });
+        }
+
+        // Validate password strength (minimum 8 characters)
+        if (password.length < 8) {
+            return res.status(400).json({ message: 'Password must be at least 8 characters long' });
+        }
+
+        // Hash password
+        const hashedPassword = await bcrypt.hash(password, 10);
+
+        // Create new user
+        const newUser = new User({
+            ...req.body,
+            password: hashedPassword,
+            email: email.toLowerCase()
+        });
+
+        const savedUser = await newUser.save();
+
+        res.status(201).json({
+            message: 'User registered successfully',
+            userId: savedUser._id,
+            role: savedUser.role
+        });
+    } catch (err) {
+        console.error('Signup error:', err);
+        res.status(500).json({ message: 'Error creating account: ' + err.message });
     }
 });
 

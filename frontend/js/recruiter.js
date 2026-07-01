@@ -15,7 +15,70 @@ const statActivePostings = document.getElementById('stat-active-postings');
 const statTotalApplicants = document.getElementById('stat-total-applicants');
 const statInReview = document.getElementById('stat-in-review');
 
-// Toast notifications helper
+// Notification helpers
+const recruiterNotificationKey = 'hirewave-notifications-recruiter';
+let recruiterNotifications = [];
+
+function loadRecruiterNotifications() {
+    try {
+        const saved = localStorage.getItem(recruiterNotificationKey);
+        recruiterNotifications = saved ? JSON.parse(saved) : [];
+    } catch (error) {
+        recruiterNotifications = [];
+    }
+    renderRecruiterNotifications();
+}
+
+function saveRecruiterNotifications() {
+    localStorage.setItem(recruiterNotificationKey, JSON.stringify(recruiterNotifications.slice(0, 12)));
+    renderRecruiterNotifications();
+}
+
+function addRecruiterNotification(title, message, type = 'info') {
+    const notification = {
+        id: `${Date.now()}-${Math.random().toString(16).slice(2)}`,
+        title,
+        message,
+        type,
+        time: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    };
+    recruiterNotifications = [notification, ...recruiterNotifications].slice(0, 12);
+    saveRecruiterNotifications();
+    showToast(message);
+}
+
+function renderRecruiterNotifications() {
+    const list = document.getElementById('recruiter-notify-list');
+    const badge = document.getElementById('recruiter-notify-badge');
+    if (!list || !badge) return;
+
+    badge.textContent = recruiterNotifications.length;
+    if (recruiterNotifications.length === 0) {
+        list.innerHTML = '<div class="notification-empty">No updates yet.</div>';
+        return;
+    }
+
+    list.innerHTML = recruiterNotifications.map(note => `
+        <div class="notification-item">
+            <strong>${note.title}</strong>
+            <p>${note.message}</p>
+            <small>${note.time}</small>
+        </div>
+    `).join('');
+}
+
+function toggleRecruiterNotifications() {
+    const panel = document.getElementById('recruiter-notify-panel');
+    if (!panel) return;
+    panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+    renderRecruiterNotifications();
+}
+
+function clearRecruiterNotifications() {
+    recruiterNotifications = [];
+    saveRecruiterNotifications();
+}
+
 function showToast(message) {
     const container = document.getElementById('toast-container');
     const toast = document.createElement('div');
@@ -220,7 +283,7 @@ async function submitJob(event) {
     if (saved) {
         await reloadCache();
         renderAllUI();
-        showToast(`Published job listing: "${title}" at ${company}!`);
+        addRecruiterNotification('Job posted', `Published "${title}" at ${company}.`, 'job');
     } else {
         showToast('Error publishing job listing. Please try again.');
     }
@@ -232,7 +295,7 @@ async function changeStatus(appId, newStatus) {
     if (updated) {
         await reloadCache();
         renderAllUI();
-        showToast(`Candidate pipeline status updated to "${newStatus}"!`);
+        addRecruiterNotification('Status updated', `Pipeline updated to "${newStatus}".`, 'status');
     } else {
         showToast('Error updating status.');
     }
@@ -249,6 +312,26 @@ async function deleteJobPostingAction(jobId) {
         showToast('Error removing job post.');
     }
 }
+
+// Welcome prompt for newly signed-up recruiters
+function triggerWelcomeRecruiterExperience() {
+    const profile = JSON.parse(localStorage.getItem('signupProfile') || 'null');
+    const shouldRun = new URLSearchParams(window.location.search).get('welcome') === '1' && profile;
+    if (!shouldRun) return;
+
+    addRecruiterNotification('Welcome aboard', `We’ve prepared your workspace and your first hiring recommendations are ready.`, 'welcome');
+    localStorage.removeItem('signupProfile');
+}
+
+document.getElementById('recruiter-notify-btn')?.addEventListener('click', toggleRecruiterNotifications);
+document.getElementById('recruiter-notify-clear')?.addEventListener('click', clearRecruiterNotifications);
+window.addEventListener('click', (event) => {
+    const panel = document.getElementById('recruiter-notify-panel');
+    const button = document.getElementById('recruiter-notify-btn');
+    if (panel && button && !panel.contains(event.target) && !button.contains(event.target)) {
+        panel.style.display = 'none';
+    }
+});
 
 // Poller to update recruiter UI
 setInterval(async () => {
@@ -279,6 +362,8 @@ function renderAllUI() {
 async function renderAll() {
     await reloadCache();
     renderAllUI();
+    loadRecruiterNotifications();
+    triggerWelcomeRecruiterExperience();
 }
 
 renderAll();

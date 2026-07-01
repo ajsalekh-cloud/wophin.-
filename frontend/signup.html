@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign Up - Wophinand</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .signup-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .signup-card {
+            width: 100%;
+            max-width: 500px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            backdrop-filter: blur(10px);
+        }
+
+        .signup-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .signup-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .signup-header p {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin: 0;
+        }
+
+        .role-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 32px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .role-tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: none;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .role-tab.active {
+            color: var(--text-primary);
+            border-bottom-color: var(--employee-start);
+        }
+
+        .role-tab.recruiter.active {
+            border-bottom-color: var(--recruiter-start);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--input-bg, transparent);
+            color: var(--text-primary);
+            font-size: 14px;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input::placeholder,
+        .form-group textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--employee-start);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .form-group.recruiter select:focus {
+            border-color: var(--recruiter-start);
+            background: rgba(139, 92, 246, 0.05);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .form-row .form-group {
+            margin-bottom: 0;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-section {
+            display: none;
+        }
+
+        .form-section.active {
+            display: block;
+        }
+
+        .form-section h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin: 20px 0 16px 0;
+            color: var(--text-primary);
+        }
+
+        .form-section h3:first-child {
+            margin-top: 0;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .submit-btn.employee-btn {
+            background: var(--employee-start);
+            color: white;
+        }
+
+        .submit-btn.employee-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--employee-start), var(--employee-end));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+        }
+
+        .submit-btn.recruiter-btn {
+            background: var(--recruiter-start);
+            color: white;
+        }
+
+        .submit-btn.recruiter-btn:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--recruiter-start), var(--recruiter-end));
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .login-link a {
+            color: var(--employee-start);
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .success-message {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .required-asterisk {
+            color: #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <header class="container">
+        <a href="index.html" class="logo">
+            <span>Wophinand</span>
+        </a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="employee.html" class="nav-link">Find Jobs</a>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="signup-container">
+            <div class="signup-card">
+                <div class="signup-header">
+                    <h1>Create Your Account</h1>
+                    <p>Join Wophinand and start your journey</p>
+                </div>
+
+                <div class="role-tabs">
+                    <button class="role-tab employee active" onclick="switchRole('employee')">
+                        🔍 Job Seeker
+                    </button>
+                    <button class="role-tab recruiter" onclick="switchRole('recruiter')">
+                        💼 Employer
+                    </button>
+                </div>
+
+                <div class="success-message" id="success-msg"></div>
+                <div class="error-message" id="error-msg"></div>
+
+                <!-- JOB SEEKER FORM -->
+                <form id="employee-form" class="form-section active" onsubmit="handleEmployeeSignup(event)">
+                    <h3>Personal Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="emp-first-name">First Name <span class="required-asterisk">*</span></label>
+                            <input type="text" id="emp-first-name" name="firstName" required placeholder="John">
+                        </div>
+                        <div class="form-group">
+                            <label for="emp-last-name">Last Name <span class="required-asterisk">*</span></label>
+                            <input type="text" id="emp-last-name" name="lastName" required placeholder="Doe">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-email">Email Address <span class="required-asterisk">*</span></label>
+                        <input type="email" id="emp-email" name="email" required placeholder="john@example.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-password">Password <span class="required-asterisk">*</span></label>
+                        <input type="password" id="emp-password" name="password" required placeholder="At least 8 characters">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-phone">Phone Number</label>
+                        <input type="tel" id="emp-phone" name="phone" placeholder="+1 (555) 123-4567">
+                    </div>
+
+                    <h3>Professional Profile</h3>
+
+                    <div class="form-group">
+                        <label for="emp-headline">Professional Headline <span class="required-asterisk">*</span></label>
+                        <input type="text" id="emp-headline" name="headline" required placeholder="e.g., Senior Full-Stack Developer">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                        <label for="emp-experience">Years of Experience / Career Stage <span class="required-asterisk">*</span></label>
+                        <input type="text" id="emp-experience" name="experience" required placeholder="e.g. Fresher, Student, 2 years, 5+ years">
+                        </div>
+                        <div class="form-group">
+                            <label for="emp-location">Location <span class="required-asterisk">*</span></label>
+                            <input type="text" id="emp-location" name="location" required placeholder="e.g., San Francisco, CA">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-skills">Key Skills <span class="required-asterisk">*</span></label>
+                        <textarea id="emp-skills" name="skills" required placeholder="JavaScript, React, Node.js, AWS&#10;(Separate skills with commas or new lines)"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-resume">Resume / Experience Summary <span class="required-asterisk">*</span></label>
+                        <textarea id="emp-resume" name="resume" required placeholder="Describe your professional experience, achievements, and career goals..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="emp-qualifications">Qualifications & Certifications</label>
+                        <textarea id="emp-qualifications" name="qualifications" placeholder="List any certifications, degrees, or credentials&#10;e.g., AWS Certified Solutions Architect, B.S. Computer Science"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn employee-btn">Create Job Seeker Account</button>
+                </form>
+
+                <!-- RECRUITER FORM -->
+                <form id="recruiter-form" class="form-section" onsubmit="handleRecruiterSignup(event)">
+                    <h3>Personal Information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rec-first-name">First Name <span class="required-asterisk">*</span></label>
+                            <input type="text" id="rec-first-name" name="firstName" required placeholder="Jane">
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-last-name">Last Name <span class="required-asterisk">*</span></label>
+                            <input type="text" id="rec-last-name" name="lastName" required placeholder="Smith">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-email">Business Email <span class="required-asterisk">*</span></label>
+                        <input type="email" id="rec-email" name="email" required placeholder="jane@company.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-password">Password <span class="required-asterisk">*</span></label>
+                        <input type="password" id="rec-password" name="password" required placeholder="At least 8 characters">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-phone">Phone Number <span class="required-asterisk">*</span></label>
+                        <input type="tel" id="rec-phone" name="phone" required placeholder="+1 (555) 123-4567">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-job-title">Job Title <span class="required-asterisk">*</span></label>
+                        <input type="text" id="rec-job-title" name="jobTitle" required placeholder="e.g., Hiring Manager, HR Director">
+                    </div>
+
+                    <h3>Company Information</h3>
+
+                    <div class="form-group">
+                        <label for="rec-company-name">Company Name <span class="required-asterisk">*</span></label>
+                        <input type="text" id="rec-company-name" name="companyName" required placeholder="Your Company Name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-company-website">Company Website</label>
+                        <input type="url" id="rec-company-website" name="companyWebsite" placeholder="https://company.com">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-industry">Industry <span class="required-asterisk">*</span></label>
+                        <select id="rec-industry" name="industry" required class="recruiter">
+                            <option value="">Select your industry...</option>
+                            <option value="technology">Technology</option>
+                            <option value="finance">Finance</option>
+                            <option value="healthcare">Healthcare</option>
+                            <option value="e-commerce">E-Commerce</option>
+                            <option value="saas">SaaS</option>
+                            <option value="consulting">Consulting</option>
+                            <option value="education">Education</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rec-company-size">Company Size <span class="required-asterisk">*</span></label>
+                            <select id="rec-company-size" name="companySize" required class="recruiter">
+                                <option value="">Select size...</option>
+                                <option value="1-50">1-50</option>
+                                <option value="51-200">51-200</option>
+                                <option value="201-500">201-500</option>
+                                <option value="501-1000">501-1,000</option>
+                                <option value="1000+">1,000+</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="rec-region">Region / Country <span class="required-asterisk">*</span></label>
+                            <input type="text" id="rec-region" name="region" required placeholder="e.g., United States, California">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-company-details">Company Description <span class="required-asterisk">*</span></label>
+                        <textarea id="rec-company-details" name="companyDetails" required placeholder="Tell us about your company mission, culture, and what makes it unique..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-hiring-needs">Current Hiring Needs <span class="required-asterisk">*</span></label>
+                        <textarea id="rec-hiring-needs" name="hiringNeeds" required placeholder="Describe the types of roles you're hiring for&#10;e.g., Senior Backend Engineers, Product Designers, DevOps Specialists"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="rec-benefits">Benefits & Perks</label>
+                        <textarea id="rec-benefits" name="benefits" placeholder="List the benefits and perks you offer&#10;e.g., Health insurance, 401k matching, Remote work, PTO"></textarea>
+                    </div>
+
+                    <button type="submit" class="submit-btn recruiter-btn">Create Employer Account</button>
+                </form>
+
+                <div class="login-link">
+                    Already have an account? <a href="login.html">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer style="text-align: center; padding: 40px 24px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
+        &copy; 2026 Wophinand Portal. All rights reserved.
+    </footer>
+
+    <script>
+        // Check if role is specified in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roleFromUrl = urlParams.get('role');
+        
+        if (roleFromUrl === 'recruiter') {
+            switchRole('recruiter');
+        }
+
+        function switchRole(role) {
+            // Hide all forms
+            document.getElementById('employee-form').classList.remove('active');
+            document.getElementById('recruiter-form').classList.remove('active');
+
+            // Remove active class from all tabs
+            document.querySelectorAll('.role-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Show selected form
+            if (role === 'employee') {
+                document.getElementById('employee-form').classList.add('active');
+                document.querySelector('.role-tab.employee').classList.add('active');
+            } else {
+                document.getElementById('recruiter-form').classList.add('active');
+                document.querySelector('.role-tab.recruiter').classList.add('active');
+            }
+
+            // Clear messages
+            hideMessages();
+        }
+
+        function hideMessages() {
+            document.getElementById('error-msg').style.display = 'none';
+            document.getElementById('success-msg').style.display = 'none';
+        }
+
+        function showMessage(type, text) {
+            const errorEl = document.getElementById('error-msg');
+            const successEl = document.getElementById('success-msg');
+
+            if (type === 'error') {
+                errorEl.textContent = text;
+                errorEl.style.display = 'block';
+                successEl.style.display = 'none';
+            } else {
+                successEl.textContent = text;
+                successEl.style.display = 'block';
+                errorEl.style.display = 'none';
+            }
+        }
+
+        async function handleEmployeeSignup(event) {
+            event.preventDefault();
+            hideMessages();
+
+            const formData = new FormData(event.target);
+            const data = {
+                role: 'employee',
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                phone: formData.get('phone'),
+                headline: formData.get('headline'),
+                experience: formData.get('experience'),
+                location: formData.get('location'),
+                skills: formData.get('skills'),
+                resume: formData.get('resume'),
+                qualifications: formData.get('qualifications')
+            };
+
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('success', 'Account created successfully! Preparing your personalized job matches...');
+                    localStorage.setItem('userId', result.userId);
+                    localStorage.setItem('userRole', 'employee');
+                    localStorage.setItem('signupProfile', JSON.stringify(data));
+                    setTimeout(() => {
+                        location.href = 'employee.html?welcome=1';
+                    }, 1200);
+                } else {
+                    showMessage('error', result.message || 'Signup failed. Please try again.');
+                }
+            } catch (error) {
+                showMessage('error', 'An error occurred. Please try again.');
+                console.error(error);
+            }
+        }
+
+        async function handleRecruiterSignup(event) {
+            event.preventDefault();
+            hideMessages();
+
+            const formData = new FormData(event.target);
+            const data = {
+                role: 'recruiter',
+                firstName: formData.get('firstName'),
+                lastName: formData.get('lastName'),
+                email: formData.get('email'),
+                password: formData.get('password'),
+                phone: formData.get('phone'),
+                jobTitle: formData.get('jobTitle'),
+                companyName: formData.get('companyName'),
+                companyWebsite: formData.get('companyWebsite'),
+                industry: formData.get('industry'),
+                companySize: formData.get('companySize'),
+                region: formData.get('region'),
+                companyDetails: formData.get('companyDetails'),
+                hiringNeeds: formData.get('hiringNeeds'),
+                benefits: formData.get('benefits')
+            };
+
+            try {
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    showMessage('success', 'Company account created successfully! Preparing your recruiting workspace...');
+                    localStorage.setItem('userId', result.userId);
+                    localStorage.setItem('userRole', 'recruiter');
+                    localStorage.setItem('companyName', data.companyName);
+                    localStorage.setItem('signupProfile', JSON.stringify(data));
+                    setTimeout(() => {
+                        location.href = 'recruiter.html?welcome=1';
+                    }, 1200);
+                } else {
+                    showMessage('error', result.message || 'Signup failed. Please try again.');
+                }
+            } catch (error) {
+                showMessage('error', 'An error occurred. Please try again.');
+                console.error(error);
+            }
+        }
+    </script>
+</body>
+</html>

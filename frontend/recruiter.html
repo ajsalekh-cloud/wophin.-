@@ -3,18 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Employer Workspace - HireWave Recruiter Portal</title>
+    <title>Employer Workspace - Wophinand Recruiter Portal</title>
     <meta name="description" content="Publish job vacancies, review talent resumes, and schedule candidate interviewing flows.">
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="rec-portal">
     <header class="container">
         <a href="index.html" class="logo" id="header-logo">
-            <span>HireWave</span> 🌊
+            <span>Wophinand</span>
         </a>
         <div class="nav-links">
-            <a href="employee.html" class="nav-link">Find Jobs</a>
             <a href="recruiter.html" class="nav-link active">Post a Job</a>
+            <div class="notification-wrap">
+                <button class="notification-trigger" id="recruiter-notify-btn" type="button" aria-label="Notifications">
+                    🔔
+                    <span class="notification-badge" id="recruiter-notify-badge">0</span>
+                </button>
+                <div class="notification-panel glass-card" id="recruiter-notify-panel" style="display: none;">
+                    <div class="notification-header">
+                        <strong>Notifications</strong>
+                        <button class="notification-clear" id="recruiter-notify-clear" type="button">Clear</button>
+                    </div>
+                    <div class="notification-list" id="recruiter-notify-list"></div>
+                    <div class="notification-support">
+                        <a href="mailto:support@hirewave.com?subject=Customer%20Care%20Support">📧 Contact Customer Care</a>
+                    </div>
+                </div>
+            </div>
+            <a href="mailto:support@hirewave.com?subject=Customer%20Care%20Support" class="nav-link">Contact</a>
+            <a href="login.html" class="nav-link">Employer Login</a>
         </div>
     </header>
 
@@ -106,7 +123,7 @@
                         </div>
                         <div class="form-group" style="grid-column: span 2;">
                             <label for="job-salary">Salary Range</label>
-                            <input type="text" id="job-salary" class="form-control" required placeholder="$120,000 - $155,000">
+                            <input type="text" id="job-salary" class="form-control" required placeholder="e.g. EUR 120k - 155k / GBP 100k - 130k / INR 20L - 30L">
                         </div>
                     </div>
 
@@ -137,7 +154,7 @@
     <div class="toast-container" id="toast-container"></div>
 
     <footer style="text-align: center; padding: 40px 24px; border-top: 1px solid var(--border-color); color: var(--text-muted); font-size: 13px;">
-        &copy; 2026 HireWave Portal. All rights reserved. Created for premium job matching.
+        &copy; 2026 Wophinand Portal. All rights reserved. Created for premium job matching.
     </footer>
 
     <!-- Scripts -->

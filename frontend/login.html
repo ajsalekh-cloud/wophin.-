@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Wophinand</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.96), rgba(30, 41, 59, 0.96));
+        }
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 20px;
+        }
+        .login-card {
+            width: 100%;
+            max-width: 450px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 32px;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+        }
+        .login-header { text-align: center; margin-bottom: 24px; }
+        .login-header h1 { margin: 0 0 8px; font-size: 28px; color: var(--text-primary); }
+        .login-header p { margin: 0; color: var(--text-secondary); font-size: 14px; }
+        .role-tabs { display: flex; gap: 10px; margin-bottom: 24px; }
+        .role-tab { flex: 1; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: 999px; background: transparent; color: var(--text-secondary); cursor: pointer; font-weight: 600; }
+        .role-tab.active { color: white; background: linear-gradient(135deg, var(--employee-start), var(--employee-end)); }
+        .role-tab.recruiter.active { background: linear-gradient(135deg, var(--recruiter-start), var(--recruiter-end)); }
+        .form-group { margin-bottom: 16px; }
+        .form-group label { display: block; margin-bottom: 8px; color: var(--text-primary); font-size: 13px; font-weight: 600; }
+        .form-group input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-color); background: rgba(255,255,255,0.04); color: var(--text-primary); }
+        .form-group input:focus { outline: none; border-color: var(--employee-start); }
+        .submit-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: linear-gradient(135deg, var(--employee-start), var(--employee-end)); color: white; font-weight: 700; cursor: pointer; margin-top: 8px; }
+        .submit-btn.recruiter { background: linear-gradient(135deg, var(--recruiter-start), var(--recruiter-end)); }
+        .message { margin-bottom: 12px; font-size: 13px; display: none; padding: 10px 12px; border-radius: 10px; }
+        .message.error { display: block; background: rgba(239,68,68,0.12); color: #fecaca; border: 1px solid rgba(239,68,68,0.16); }
+        .message.success { display: block; background: rgba(16,185,129,0.12); color: #a7f3d0; border: 1px solid rgba(16,185,129,0.16); }
+        .alt-link { text-align: center; margin-top: 16px; color: var(--text-secondary); font-size: 13px; }
+        .alt-link a { color: var(--employee-start); text-decoration: none; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <header class="container">
+        <a href="index.html" class="logo"><span>Wophinand</span></a>
+        <div class="nav-links">
+            <a href="index.html" class="nav-link">Home</a>
+            <a href="signup.html" class="nav-link">Sign Up</a>
+        </div>
+    </header>
+
+    <main class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <h1>Welcome Back</h1>
+                <p>Sign in as a job seeker or employer to continue</p>
+            </div>
+
+            <div class="role-tabs">
+                <button class="role-tab active" id="employee-tab" onclick="switchRole('employee')">🔍 Job Seeker</button>
+                <button class="role-tab recruiter" id="recruiter-tab" onclick="switchRole('recruiter')">💼 Employer</button>
+            </div>
+
+            <div class="message error" id="form-message"></div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="you@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required placeholder="Enter your password">
+                </div>
+                <input type="hidden" id="role" name="role" value="employee">
+                <button type="submit" class="submit-btn" id="submit-btn">Sign In</button>
+            </form>
+
+            <div class="alt-link">
+                New here? <a href="signup.html">Create an account</a>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let currentRole = 'employee';
+
+        function switchRole(role) {
+            currentRole = role;
+            document.getElementById('role').value = role;
+            document.getElementById('employee-tab').classList.toggle('active', role === 'employee');
+            document.getElementById('recruiter-tab').classList.toggle('active', role === 'recruiter');
+            const btn = document.getElementById('submit-btn');
+            btn.classList.toggle('recruiter', role === 'recruiter');
+            btn.textContent = role === 'recruiter' ? 'Sign In as Employer' : 'Sign In';
+            document.getElementById('form-message').className = 'message';
+            document.getElementById('form-message').textContent = '';
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const form = event.target;
+            const email = form.email.value.trim();
+            const password = form.password.value;
+            const role = form.role.value;
+
+            const messageEl = document.getElementById('form-message');
+            messageEl.className = 'message';
+            messageEl.textContent = '';
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, role })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    messageEl.className = 'message error';
+                    messageEl.textContent = data.message || 'Login failed';
+                    return;
+                }
+
+                localStorage.setItem('userId', data.userId);
+                localStorage.setItem('userRole', data.role);
+                localStorage.setItem('userName', data.name || '');
+                if (data.role === 'recruiter') {
+                    location.href = 'recruiter.html';
+                } else {
+                    location.href = 'employee.html';
+                }
+            } catch (err) {
+                messageEl.className = 'message error';
+                messageEl.textContent = 'Unable to sign in right now.';
+            }
+        }
+
+        switchRole('employee');
+    </script>
+</body>
+</html>
